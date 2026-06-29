@@ -1,0 +1,39 @@
+<div class="tlist-row" id="edit-<%= t.id %>">
+  <form method="POST" action="/transactions/<%= t.id %>/update" class="form-edit-row">
+    <input type="hidden" name="month" value="<%= typeof month !== 'undefined' ? month : '' %>">
+    <input type="hidden" name="old_amount" value="<%= t.amount %>">
+    <input type="hidden" name="old_type" value="<%= t.type %>">
+    <input type="hidden" name="old_account_id" value="<%= t.account_id %>">
+
+    <select name="type" onchange="this.nextElementSibling.value=''">
+      <option value="expense" <%= t.type === 'expense' ? 'selected' : '' %>>支出</option>
+      <option value="income" <%= t.type === 'income' ? 'selected' : '' %>>收入</option>
+    </select>
+
+    <select name="category_id">
+      <% categories.forEach(function(c) { %>
+        <option value="<%= c.id %>" <%= c.id === t.category_id ? 'selected' : '' %>>
+          <%= c.icon %> <%= c.name %>
+        </option>
+      <% }) %>
+    </select>
+
+    <input type="number" name="amount" step="0.01" min="0.01" value="<%= t.amount %>" required>
+
+    <input type="date" name="date" value="<%= t.date.toISOString().slice(0,10) %>" required>
+
+    <select name="account_id">
+      <% accounts.forEach(function(a) { %>
+        <option value="<%= a.id %>" <%= a.id === t.account_id ? 'selected' : '' %>><%= a.name %></option>
+      <% }) %>
+    </select>
+
+    <input type="text" name="note" value="<%= t.note %>" maxlength="200">
+
+    <button type="submit" class="btn btn-sm btn-primary">保存</button>
+    <button type="button" class="btn btn-sm"
+            hx-get="/transactions?month=<%= typeof month !== 'undefined' ? month : '' %>"
+            hx-target="#edit-<%= t.id %>"
+            hx-swap="outerHTML">取消</button>
+  </form>
+</div>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>记账本</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/transactions" class="nav-brand">📒 记账本</a>
+    <div class="nav-links">
+      <a href="/transactions" class="nav-link">记账</a>
+      <a href="/report" class="nav-link">报表</a>
+      <a href="/categories" class="nav-link">分类</a>
+      <a href="/accounts" class="nav-link">账户</a>
+    </div>
+  </nav>
+  <main class="container">
+    <%- body %>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<div class="section">
+  <h2>新增记录</h2>
+  <form method="POST" action="/transactions" class="form-inline">
+    <input type="hidden" name="month" value="<%= month %>">
+
+    <label>
+      <select name="type" id="form-type" required>
+        <option value="expense">支出</option>
+        <option value="income">收入</option>
+      </select>
+    </label>
+
+    <label>
+      <select name="category_id" id="form-category" required>
+        <% categories.forEach(function(c) { %>
+          <option value="<%= c.id %>" data-type="<%= c.type %>" class="cat-<%= c.type %>">
+            <%= c.icon %> <%= c.name %>
+          </option>
+        <% }) %>
+      </select>
+    </label>
+
+    <label>
+      <input type="number" name="amount" step="0.01" min="0.01" placeholder="金额" required>
+    </label>
+
+    <label>
+      <input type="date" name="date" value="<%= new Date().toISOString().slice(0,10) %>" required>
+    </label>
+
+    <label>
+      <select name="account_id" required>
+        <% accounts.forEach(function(a) { %>
+          <option value="<%= a.id %>"><%= a.name %></option>
+        <% }) %>
+      </select>
+    </label>
+
+    <label>
+      <input type="text" name="note" placeholder="备注（选填）" maxlength="200">
+    </label>
+
+    <button type="submit" class="btn btn-primary">记一笔</button>
+  </form>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <h2>交易记录</h2>
+    <form method="GET" action="/transactions" class="month-picker">
+      <input type="month" name="month" value="<%= month %>" onchange="this.form.submit()">
+    </form>
+  </div>
+
+  <% if (transactions.length === 0) { %>
+    <p class="empty">暂无记录，开始记一笔吧 ✍️</p>
+  <% } else { %>
+    <div class="transaction-list">
+      <div class="tlist-header">
+        <span>日期</span><span>分类</span><span>金额</span><span>账户</span><span>备注</span><span></span>
+      </div>
+      <% transactions.forEach(function(t) { %>
+        <div class="tlist-row" id="row-<%= t.id %>">
+          <span class="t-date"><%= t.date.toISOString().slice(0,10) %></span>
+          <span><%= t.icon %> <%= t.category_name %></span>
+          <span class="<%= t.type === 'income' ? 'text-income' : 'text-expense' %>">
+            <%= t.type === 'income' ? '+' : '-' %>¥<%= Number(t.amount).toFixed(2) %>
+          </span>
+          <span><%= t.account_name %></span>
+          <span class="t-note"><%= t.note %></span>
+          <span class="t-actions">
+            <a href="/transactions/<%= t.id %>/edit" class="btn btn-sm"
+               hx-get="/transactions/<%= t.id %>/edit"
+               hx-target="#row-<%= t.id %>"
+               hx-swap="outerHTML">编辑</a>
+            <form method="POST" action="/transactions/<%= t.id %>/delete" style="display:inline"
+                  onsubmit="return confirm('确认删除？')">
+              <input type="hidden" name="month" value="<%= month %>">
+              <button class="btn btn-sm btn-danger">删除</button>
+            </form>
+          </span>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+
+<script>
+// 根据支出/收入切换分类选项
+document.getElementById('form-type').addEventListener('change', function() {
+  var type = this.value;
+  document.querySelectorAll('#form-category option').forEach(function(opt) {
+    opt.style.display = opt.dataset.type === type ? '' : 'none';
+  });
+  // 选中第一个可见项
+  var visible = document.querySelector('#form-category option:not([style*="none"])');
+  if (visible) visible.selected = true;
+});
+// 初始触发一次
+document.getElementById('form-type').dispatchEvent(new Event('change'));
+</script>

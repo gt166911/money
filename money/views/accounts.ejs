@@ -1,0 +1,26 @@
+<div class="section">
+  <h2>账户管理</h2>
+
+  <form method="POST" action="/accounts" class="form-inline">
+    <input type="text" name="name" placeholder="账户名称" required maxlength="50">
+    <input type="number" name="balance" step="0.01" placeholder="初始余额" value="0" style="width:150px">
+    <button type="submit" class="btn btn-primary">添加</button>
+  </form>
+
+  <div class="account-list">
+    <% accounts.forEach(function(a) { %>
+      <div class="account-item">
+        <div>
+          <strong><%= a.name %></strong>
+          <span class="<%= Number(a.balance) >= 0 ? 'text-income' : 'text-expense' %>" style="margin-left:12px">
+            ¥<%= Number(a.balance).toFixed(2) %>
+          </span>
+        </div>
+        <form method="POST" action="/accounts/<%= a.id %>/delete"
+              onsubmit="return confirm('确认删除「<%= a.name %>」？')">
+          <button class="btn btn-sm btn-danger">删除</button>
+        </form>
+      </div>
+    <% }) %>
+  </div>
+</div>

@@ -1,0 +1,68 @@
+<div class="section">
+  <div class="section-header">
+    <h2>月度报表</h2>
+    <form method="GET" action="/report" class="month-picker">
+      <input type="month" name="month" value="<%= month %>" onchange="this.form.submit()">
+    </form>
+  </div>
+
+  <!-- 汇总卡片 -->
+  <div class="report-cards">
+    <div class="report-card income-card">
+      <span class="card-label">收入</span>
+      <span class="card-value text-income">¥<%= incomeTotal.toFixed(2) %></span>
+    </div>
+    <div class="report-card expense-card">
+      <span class="card-label">支出</span>
+      <span class="card-value text-expense">¥<%= expenseTotal.toFixed(2) %></span>
+    </div>
+    <div class="report-card balance-card">
+      <span class="card-label">结余</span>
+      <span class="card-value <%= incomeTotal - expenseTotal >= 0 ? 'text-income' : 'text-expense' %>">
+        ¥<%= (incomeTotal - expenseTotal).toFixed(2) %>
+      </span>
+    </div>
+  </div>
+
+  <!-- 分类支出占比 -->
+  <% var expenseCats = categorySummary.filter(function(c) { return c.type === 'expense' && Number(c.total) > 0 }); %>
+  <% if (expenseCats.length > 0) { %>
+    <h3>支出分类占比</h3>
+    <div class="chart-bar-wrapper">
+      <% expenseCats.forEach(function(c) { %>
+        <% var pct = expenseTotal > 0 ? (Number(c.total) / expenseTotal * 100) : 0; %>
+        <div class="chart-bar-row">
+          <span class="chart-label"><%= c.icon %> <%= c.name %></span>
+          <div class="chart-bar-bg">
+            <div class="chart-bar-fill" style="width:<%= pct %>%"></div>
+          </div>
+          <span class="chart-value">
+            ¥<%= Number(c.total).toFixed(2) %> (<%= pct.toFixed(1) %>%)
+          </span>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <!-- 近6个月趋势 -->
+  <% if (monthlyTrend.length > 0) { %>
+    <h3>近6个月趋势</h3>
+    <table class="trend-table">
+      <thead>
+        <tr><th>月份</th><th>收入</th><th>支出</th><th>结余</th></tr>
+      </thead>
+      <tbody>
+        <% monthlyTrend.forEach(function(m) { %>
+          <tr>
+            <td><%= m.month %></td>
+            <td class="text-income">¥<%= Number(m.income).toFixed(2) %></td>
+            <td class="text-expense">¥<%= Number(m.expense).toFixed(2) %></td>
+            <td class="<%= Number(m.income) - Number(m.expense) >= 0 ? 'text-income' : 'text-expense' %>">
+              ¥<%= (Number(m.income) - Number(m.expense)).toFixed(2) %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

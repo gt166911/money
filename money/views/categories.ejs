@@ -1,0 +1,39 @@
+<div class="section">
+  <h2>分类管理</h2>
+
+  <form method="POST" action="/categories" class="form-inline">
+    <input type="text" name="name" placeholder="分类名称" required maxlength="50">
+    <select name="type" required>
+      <option value="expense">支出</option>
+      <option value="income">收入</option>
+    </select>
+    <input type="text" name="icon" placeholder="图标 emoji" maxlength="10" style="width:100px">
+    <button type="submit" class="btn btn-primary">添加</button>
+  </form>
+
+  <h3>支出分类</h3>
+  <div class="cat-grid">
+    <% categories.filter(function(c) { return c.type === 'expense' }).forEach(function(c) { %>
+      <div class="cat-item">
+        <span><%= c.icon %> <%= c.name %></span>
+        <form method="POST" action="/categories/<%= c.id %>/delete" style="display:inline"
+              onsubmit="return confirm('确认删除「<%= c.name %>」？')">
+          <button class="btn btn-sm btn-danger">删除</button>
+        </form>
+      </div>
+    <% }) %>
+  </div>
+
+  <h3>收入分类</h3>
+  <div class="cat-grid">
+    <% categories.filter(function(c) { return c.type === 'income' }).forEach(function(c) { %>
+      <div class="cat-item">
+        <span><%= c.icon %> <%= c.name %></span>
+        <form method="POST" action="/categories/<%= c.id %>/delete" style="display:inline"
+              onsubmit="return confirm('确认删除「<%= c.name %>」？')">
+          <button class="btn btn-sm btn-danger">删除</button>
+        </form>
+      </div>
+    <% }) %>
+  </div>
+</div>
